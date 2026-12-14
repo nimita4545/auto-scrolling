@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D Flower Album · Vertical Reels Only</title>
+  <title>3D Flower Album · Simple Vertical Scroll</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -30,27 +30,28 @@
       display: flex;
       justify-content: center;
       align-items: center;
+      overflow: hidden;
     }
 
-    /* ── The Single 3D Card ── */
+    /* ── The Single Straight 3D Card ── */
     .card-3d {
       position: relative;
       width: 320px;
       height: 430px;
       transform-style: preserve-3d;
-      transform: rotateY(0deg) rotateX(0deg);
-      transition: transform 0.55s cubic-bezier(0.23, 1, 0.32, 1),
-                  opacity 0.4s ease;
+      transform: translateY(0) rotateY(0deg);
+      transition: transform 0.5s cubic-bezier(0.23, 1, 0.32, 1),
+                  opacity 0.35s ease;
       will-change: transform, opacity;
     }
 
-    /* Vertical slide-out (reels up/down scroll) */
-    .card-3d.v-out-up {
-      transform: translateY(-420px) rotateX(70deg) translateZ(-40px);
+    /* Simple up/down slide out */
+    .card-3d.slide-out-up {
+      transform: translateY(-460px);
       opacity: 0;
     }
-    .card-3d.v-out-down {
-      transform: translateY(420px) rotateX(-70deg) translateZ(-40px);
+    .card-3d.slide-out-down {
+      transform: translateY(460px);
       opacity: 0;
     }
 
@@ -70,7 +71,6 @@
       padding: 2rem 1.5rem;
       position: relative;
       overflow: hidden;
-      backface-visibility: hidden;
     }
 
     .card-face::before {
@@ -216,7 +216,7 @@
 <body>
 
   <div class="stage" id="stage">
-    <!-- Left side: vertical scroll (^ / v) like reels -->
+    <!-- Left side: vertical scroll (^ / v) -->
     <div class="v-arrows">
       <button class="arrow-btn" id="upBtn" aria-label="Scroll Up">^</button>
       <button class="arrow-btn" id="downBtn" aria-label="Scroll Down">v</button>
@@ -281,8 +281,6 @@
         flowerName.textContent = data.name;
         flowerSub.textContent  = data.sub;
         counter.textContent    = `${idx + 1} / ${TOTAL}`;
-
-        // Hide up arrow on 1st image (no previous)
         upBtn.classList.toggle('hidden', idx === 0);
       }
 
@@ -315,7 +313,7 @@
         }, AUTO_INTERVAL);
       }
 
-      // Vertical reels scroll
+      // Simple vertical slide only
       function changeCard(step, allowLoop = false) {
         if (isAnimating) return;
 
@@ -327,8 +325,8 @@
         isAnimating = true;
         clearAutoPlay();
 
-        const outClass     = step > 0 ? 'v-out-up'   : 'v-out-down';
-        const inStartClass = step > 0 ? 'v-out-down' : 'v-out-up';
+        const outClass     = step > 0 ? 'slide-out-up'   : 'slide-out-down';
+        const inStartClass = step > 0 ? 'slide-out-down' : 'slide-out-up';
 
         card3d.classList.add(outClass);
 
@@ -345,7 +343,7 @@
             setTimeout(() => {
               isAnimating = false;
               startAutoPlay();
-            }, 560);
+            }, 520);
           });
         }, 260);
       }
@@ -354,12 +352,11 @@
       downBtn.addEventListener('click', () => changeCard(1, true));
       upBtn.addEventListener('click',   () => changeCard(-1, true));
 
-      // Wheel: vertical only
+      // Wheel vertical only
       let wheelLock = false;
       stage.addEventListener('wheel', (e) => {
         e.preventDefault();
         if (wheelLock || isAnimating) return;
-
         if (Math.abs(e.deltaY) < 6) return;
 
         wheelLock = true;
@@ -368,7 +365,7 @@
         setTimeout(() => { wheelLock = false; }, 480);
       }, { passive: false });
 
-      // Touch swipe: vertical only
+      // Touch swipe vertical only
       let tStartY = 0, tActive = false;
       const THRESH = 40;
 
@@ -389,22 +386,17 @@
         const dy = e.changedTouches[0].clientY - tStartY;
 
         if (Math.abs(dy) < THRESH) { startAutoPlay(); return; }
-
-        // Swipe up -> next (reels), swipe down -> prev
         changeCard(dy < 0 ? 1 : -1, true);
       });
 
-      // Pause auto-scroll on hover
       stage.addEventListener('mouseenter', clearAutoPlay);
       stage.addEventListener('mouseleave', () => { if (!isAnimating) startAutoPlay(); });
 
-      // Keyboard: up/down only
       window.addEventListener('keydown', (e) => {
         if (e.key === 'ArrowDown') { e.preventDefault(); changeCard(1, true); }
         if (e.key === 'ArrowUp')   { e.preventDefault(); changeCard(-1, true); }
       });
 
-      // Init
       renderCard(currentIndex);
       startAutoPlay();
     })();
