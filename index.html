@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D Flower Album · Reels Style Vertical & Horizontal Scroll</title>
+  <title>3D Flower Album · Vertical Reels Only</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -11,67 +11,49 @@
       background: radial-gradient(circle at 50% 35%, #1f301f, #091109);
       min-height: 100vh;
       display: flex;
-      flex-direction: column;
       justify-content: center;
       align-items: center;
       font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
-      padding: 1.5rem;
+      padding: 1rem;
       overflow: hidden;
       user-select: none;
-      touch-action: none; /* prevent browser native scroll while swiping */
+      touch-action: none;
     }
 
-    /* 3D Perspective Stage */
-    .album-stage {
+    /* 3D Stage */
+    .stage {
       position: relative;
       width: 100%;
       max-width: 520px;
-      height: 500px;
+      height: 560px;
       perspective: 1600px;
-      perspective-origin: 50% 50%;
       display: flex;
       justify-content: center;
       align-items: center;
-      cursor: grab;
     }
 
-    .album-stage:active {
-      cursor: grabbing;
-    }
-
-    /* SINGLE 3D CARD – STRAIGHT FRONT */
+    /* ── The Single 3D Card ── */
     .card-3d {
       position: relative;
-      width: 330px;
+      width: 320px;
       height: 430px;
       transform-style: preserve-3d;
-      transform: rotateY(0deg) rotateX(0deg) translateZ(0);
+      transform: rotateY(0deg) rotateX(0deg);
       transition: transform 0.55s cubic-bezier(0.23, 1, 0.32, 1),
                   opacity 0.4s ease;
       will-change: transform, opacity;
     }
 
-    /* Flip-out states (horizontal) */
-    .card-3d.flip-out-right {
-      transform: rotateY(-95deg) translateZ(-60px);
+    /* Vertical slide-out (reels up/down scroll) */
+    .card-3d.v-out-up {
+      transform: translateY(-420px) rotateX(70deg) translateZ(-40px);
       opacity: 0;
     }
-    .card-3d.flip-out-left {
-      transform: rotateY(95deg) translateZ(-60px);
-      opacity: 0;
-    }
-
-    /* Roll-out states (vertical reels style) */
-    .card-3d.roll-out-up {
-      transform: rotateX(85deg) translateY(-180px) translateZ(-60px);
-      opacity: 0;
-    }
-    .card-3d.roll-out-down {
-      transform: rotateX(-85deg) translateY(180px) translateZ(-60px);
+    .card-3d.v-out-down {
+      transform: translateY(420px) rotateX(-70deg) translateZ(-40px);
       opacity: 0;
     }
 
-    /* Card face with 3D thickness / depth */
     .card-face {
       width: 100%;
       height: 100%;
@@ -100,7 +82,6 @@
       pointer-events: none;
     }
 
-    /* 3D Floor Shadow */
     .card-3d::after {
       content: "";
       position: absolute;
@@ -116,38 +97,27 @@
       pointer-events: none;
     }
 
-    /* Flower Icon (3D lifted) */
     .flower-icon {
       font-size: 8rem;
       line-height: 1;
       transform: translateZ(45px);
       filter: drop-shadow(0 14px 16px rgba(0, 0, 0, 0.28));
-      transition: transform 0.35s ease;
       margin-bottom: 0.8rem;
-      text-shadow: 0 6px 18px rgba(0,0,0,0.15);
     }
 
-    .card-3d:hover .flower-icon {
-      transform: translateZ(60px) scale(1.04);
-    }
-
-    /* Flower Name */
     .flower-name {
-      font-size: 2.1rem;
+      font-size: 2rem;
       font-weight: 700;
       color: #2d3e2d;
       text-align: center;
       transform: translateZ(28px);
-      text-shadow: 0 2px 8px rgba(255, 255, 200, 0.95);
-      letter-spacing: 0.5px;
     }
 
-    /* Subtitle */
     .flower-sub {
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       color: #5a6e5a;
       font-style: italic;
-      margin-top: 12px;
+      margin-top: 10px;
       border-top: 1px solid rgba(100, 120, 90, 0.35);
       padding-top: 10px;
       width: 78%;
@@ -155,73 +125,69 @@
       transform: translateZ(18px);
     }
 
-    /* ── Left & Right < > Arrow Buttons ── */
-    .nav-btn {
+    /* ── Left Vertical Arrows (^ / v) ── */
+    .v-arrows {
       position: absolute;
+      left: 18px;
       top: 50%;
-      transform: translateY(-50%) translateZ(30px);
-      width: 58px;
-      height: 58px;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      z-index: 40;
+    }
+
+    .arrow-btn {
+      width: 50px;
+      height: 50px;
       border-radius: 50%;
       border: 1.5px solid rgba(220, 200, 140, 0.55);
       background: rgba(46, 63, 46, 0.92);
       color: #f3e9ce;
-      font-size: 1.9rem;
+      font-size: 1.5rem;
       font-weight: 700;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 12px 22px -6px rgba(0, 0, 0, 0.75),
-                  inset 0 1px 4px rgba(255, 255, 220, 0.35);
-      transition: transform 0.22s ease, background 0.22s ease, opacity 0.25s ease;
-      z-index: 30;
-      line-height: 1;
+      box-shadow: 0 10px 20px -6px rgba(0, 0, 0, 0.75);
+      transition: transform 0.2s, background 0.2s, opacity 0.25s;
     }
 
-    .nav-btn:hover {
-      background: #3f543f;
-      transform: translateY(-50%) translateZ(45px) scale(1.08);
-    }
+    .arrow-btn:hover { background: #3f543f; transform: scale(1.08); }
+    .arrow-btn:active { transform: scale(0.92); }
 
-    .nav-btn:active {
-      transform: translateY(-50%) scale(0.94);
-    }
-
-    .nav-btn.prev { left: -20px; }
-    .nav-btn.next { right: -20px; }
-
-    .nav-btn.hidden-btn {
+    .arrow-btn.hidden {
       opacity: 0;
       pointer-events: none;
-      transform: translateY(-50%) scale(0.6);
+      transform: scale(0.6);
     }
 
-    /* Bottom indicator + Auto progress bar */
-    .bottom-bar {
-      margin-top: 1.5rem;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.5rem;
-      color: #dacba4;
-      font-size: 1rem;
-      letter-spacing: 2px;
-      background: rgba(0, 0, 0, 0.35);
-      padding: 0.6rem 1.6rem;
-      border-radius: 40px;
-      border: 1px solid rgba(200, 180, 120, 0.3);
-      backdrop-filter: blur(4px);
+    /* counter & progress */
+    .counter {
+      position: absolute;
+      top: 16px;
+      right: 20px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #8b7a5a;
+      background: rgba(255, 245, 220, 0.85);
+      padding: 4px 12px;
+      border-radius: 30px;
+      z-index: 15;
     }
 
     .progress-track {
-      width: 140px;
+      position: absolute;
+      bottom: 20px;
+      left: 15%;
+      width: 70%;
       height: 4px;
-      background: rgba(255, 255, 255, 0.15);
+      background: rgba(100, 90, 70, 0.2);
       border-radius: 10px;
       overflow: hidden;
+      z-index: 15;
     }
-
     .progress-fill {
       height: 100%;
       width: 0%;
@@ -229,70 +195,48 @@
       border-radius: 10px;
     }
 
-    /* Scroll hint */
-    .scroll-hint {
-      margin-top: 0.6rem;
-      font-size: 0.75rem;
+    .hint {
+      position: fixed;
+      bottom: 14px;
+      font-size: 0.72rem;
       color: #8b9a8b;
-      letter-spacing: 1.5px;
+      letter-spacing: 2px;
       text-transform: uppercase;
     }
 
-    /* Responsive */
-    @media (max-width: 600px) {
-      .album-stage {
-        height: 400px;
-        max-width: 360px;
-      }
-      .card-3d {
-        width: 240px;
-        height: 330px;
-      }
+    @media (max-width: 560px) {
+      .card-3d { width: 240px; height: 330px; }
       .flower-icon { font-size: 5.5rem; }
       .flower-name { font-size: 1.5rem; }
-      .flower-sub  { font-size: 0.8rem; }
-      .nav-btn {
-        width: 46px;
-        height: 46px;
-        font-size: 1.5rem;
-      }
-      .nav-btn.prev { left: -10px; }
-      .nav-btn.next { right: -10px; }
-    }
-
-    @media (max-width: 400px) {
-      .card-3d {
-        width: 210px;
-        height: 290px;
-      }
-      .flower-icon { font-size: 4.5rem; }
-      .flower-name { font-size: 1.25rem; }
+      .arrow-btn { width: 42px; height: 42px; font-size: 1.25rem; }
+      .v-arrows { left: 6px; }
     }
   </style>
 </head>
 <body>
 
-  <div class="album-stage" id="albumStage">
-    <button class="nav-btn prev" id="prevBtn" aria-label="Previous flower">‹</button>
+  <div class="stage" id="stage">
+    <!-- Left side: vertical scroll (^ / v) like reels -->
+    <div class="v-arrows">
+      <button class="arrow-btn" id="upBtn" aria-label="Scroll Up">^</button>
+      <button class="arrow-btn" id="downBtn" aria-label="Scroll Down">v</button>
+    </div>
 
+    <!-- Single 3D card -->
     <div class="card-3d" id="card3d">
       <div class="card-face">
+        <div class="counter" id="counter">1 / 15</div>
         <div class="flower-icon" id="flowerIcon">🌻</div>
         <div class="flower-name" id="flowerName">Sunflower</div>
         <div class="flower-sub" id="flowerSub">Helianthus annuus</div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
       </div>
     </div>
-
-    <button class="nav-btn next" id="nextBtn" aria-label="Next flower">›</button>
   </div>
 
-  <div class="bottom-bar" id="bottomIndicator">
-    <span id="bottomText">1 / 15</span>
-    <div class="progress-track">
-      <div class="progress-fill" id="progressFill"></div>
-    </div>
-  </div>
-  <div class="scroll-hint">Scroll or Swipe ↕ ↔</div>
+  <div class="hint">Scroll or Swipe ↕</div>
 
   <script>
     (function () {
@@ -321,29 +265,27 @@
       const AUTO_INTERVAL = 3500;
       let autoTimer = null;
 
-      const albumStage   = document.getElementById('albumStage');
+      const stage        = document.getElementById('stage');
       const card3d       = document.getElementById('card3d');
       const flowerIcon   = document.getElementById('flowerIcon');
       const flowerName   = document.getElementById('flowerName');
       const flowerSub    = document.getElementById('flowerSub');
-      const bottomText   = document.getElementById('bottomText');
-      const prevBtn      = document.getElementById('prevBtn');
-      const nextBtn      = document.getElementById('nextBtn');
+      const counter      = document.getElementById('counter');
       const progressFill = document.getElementById('progressFill');
+      const upBtn        = document.getElementById('upBtn');
+      const downBtn      = document.getElementById('downBtn');
 
-      // ── Render ────────────────────────────────────────────────
       function renderCard(idx) {
         const data = flowers[idx];
         flowerIcon.textContent = data.icon;
         flowerName.textContent = data.name;
         flowerSub.textContent  = data.sub;
-        bottomText.textContent = `${idx + 1} / ${TOTAL}`;
+        counter.textContent    = `${idx + 1} / ${TOTAL}`;
 
-        prevBtn.classList.toggle('hidden-btn', idx === 0);
-        nextBtn.classList.toggle('hidden-btn', idx === TOTAL - 1);
+        // Hide up arrow on 1st image (no previous)
+        upBtn.classList.toggle('hidden', idx === 0);
       }
 
-      // ── Auto play progress ────────────────────────────────────
       function resetProgress() {
         progressFill.style.transition = 'none';
         progressFill.style.width = '0%';
@@ -353,10 +295,7 @@
       }
 
       function clearAutoPlay() {
-        if (autoTimer) {
-          clearTimeout(autoTimer);
-          autoTimer = null;
-        }
+        if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
         progressFill.style.transition = 'none';
         progressFill.style.width = '0%';
       }
@@ -365,31 +304,22 @@
         clearAutoPlay();
         if (isAnimating) return;
 
-        if (currentIndex === TOTAL - 1) {
-          // Loop back to 1st after interval
-          resetProgress();
-          autoTimer = setTimeout(() => {
-            changeCard(1, 'h', true); // loop back horizontally
-            startAutoPlay();
-          }, AUTO_INTERVAL);
-          return;
-        }
-
         resetProgress();
         autoTimer = setTimeout(() => {
-          changeCard(1, 'h');
+          if (currentIndex === TOTAL - 1) {
+            changeCard(-(TOTAL - 1), true);
+          } else {
+            changeCard(1, true);
+          }
           startAutoPlay();
         }, AUTO_INTERVAL);
       }
 
-      // ── Change card ───────────────────────────────────────────
-      // step: +1 next, -1 prev
-      // axis: 'h' horizontal flip, 'v' vertical roll
-      // isLoop: true allows wrapping from last -> first or first -> last
-      function changeCard(step, axis = 'h', isLoop = false) {
+      // Vertical reels scroll
+      function changeCard(step, allowLoop = false) {
         if (isAnimating) return;
 
-        if (!isLoop) {
+        if (!allowLoop) {
           if (step < 0 && currentIndex === 0) return;
           if (step > 0 && currentIndex === TOTAL - 1) return;
         }
@@ -397,16 +327,8 @@
         isAnimating = true;
         clearAutoPlay();
 
-        let outClass, inStartClass;
-
-        if (axis === 'h') {
-          outClass      = step > 0 ? 'flip-out-right' : 'flip-out-left';
-          inStartClass  = step > 0 ? 'flip-out-left'  : 'flip-out-right';
-        } else {
-          // vertical reels style: scroll down (step > 0) pushes card UP out of view
-          outClass      = step > 0 ? 'roll-out-up'   : 'roll-out-down';
-          inStartClass  = step > 0 ? 'roll-out-down' : 'roll-out-up';
-        }
+        const outClass     = step > 0 ? 'v-out-up'   : 'v-out-down';
+        const inStartClass = step > 0 ? 'v-out-down' : 'v-out-up';
 
         card3d.classList.add(outClass);
 
@@ -420,7 +342,6 @@
 
           requestAnimationFrame(() => {
             card3d.classList.remove(inStartClass);
-
             setTimeout(() => {
               isAnimating = false;
               startAutoPlay();
@@ -429,104 +350,61 @@
         }, 260);
       }
 
-      // ── Button controls ───────────────────────────────────────
-      nextBtn.addEventListener('click', () => changeCard(1, 'h'));
-      prevBtn.addEventListener('click', () => changeCard(-1, 'h'));
+      // Vertical arrows (^ / v)
+      downBtn.addEventListener('click', () => changeCard(1, true));
+      upBtn.addEventListener('click',   () => changeCard(-1, true));
 
-      // ── Wheel scroll (vertical & horizontal like reels) ───────
-      let wheelCooldown = false;
-      albumStage.addEventListener('wheel', (e) => {
+      // Wheel: vertical only
+      let wheelLock = false;
+      stage.addEventListener('wheel', (e) => {
         e.preventDefault();
-        if (wheelCooldown || isAnimating) return;
+        if (wheelLock || isAnimating) return;
 
-        // Use dominant axis
-        const absX = Math.abs(e.deltaX);
-        const absY = Math.abs(e.deltaY);
+        if (Math.abs(e.deltaY) < 6) return;
 
-        if (absX < 8 && absY < 8) return; // ignore tiny deltas
-
-        wheelCooldown = true;
+        wheelLock = true;
         clearAutoPlay();
-
-        if (absY >= absX) {
-          // Vertical scroll: down = next, up = prev
-          const dir = e.deltaY > 0 ? 1 : -1;
-          changeCard(dir, 'v', true); // allow looping
-        } else {
-          // Horizontal scroll: right = next, left = prev
-          const dir = e.deltaX > 0 ? 1 : -1;
-          changeCard(dir, 'h', true);
-        }
-
-        setTimeout(() => { wheelCooldown = false; }, 450);
+        changeCard(e.deltaY > 0 ? 1 : -1, true);
+        setTimeout(() => { wheelLock = false; }, 480);
       }, { passive: false });
 
-      // ── Touch swipe (vertical & horizontal) ───────────────────
-      let touchStartX = 0;
-      let touchStartY = 0;
-      let touchActive = false;
-      const SWIPE_THRESHOLD = 40;
+      // Touch swipe: vertical only
+      let tStartY = 0, tActive = false;
+      const THRESH = 40;
 
-      albumStage.addEventListener('touchstart', (e) => {
+      stage.addEventListener('touchstart', (e) => {
         if (e.touches.length !== 1) return;
-        touchActive = true;
-        touchStartX = e.touches[0].clientX;
-        touchStartY = e.touches[0].clientY;
+        tActive = true;
+        tStartY = e.touches[0].clientY;
         clearAutoPlay();
       }, { passive: true });
 
-      albumStage.addEventListener('touchmove', (e) => {
-        if (!touchActive) return;
-        e.preventDefault(); // prevent page bounce
+      stage.addEventListener('touchmove', (e) => {
+        if (tActive) e.preventDefault();
       }, { passive: false });
 
-      albumStage.addEventListener('touchend', (e) => {
-        if (!touchActive) return;
-        touchActive = false;
+      stage.addEventListener('touchend', (e) => {
+        if (!tActive) return;
+        tActive = false;
+        const dy = e.changedTouches[0].clientY - tStartY;
 
-        const touch = e.changedTouches[0];
-        const dx = touch.clientX - touchStartX;
-        const dy = touch.clientY - touchStartY;
-        const absX = Math.abs(dx);
-        const absY = Math.abs(dy);
+        if (Math.abs(dy) < THRESH) { startAutoPlay(); return; }
 
-        if (Math.max(absX, absY) < SWIPE_THRESHOLD) {
-          startAutoPlay();
-          return;
-        }
-
-        if (absY >= absX) {
-          // Swipe up (dy < 0) -> next, swipe down -> prev (reels logic)
-          const dir = dy < 0 ? 1 : -1;
-          changeCard(dir, 'v', true);
-        } else {
-          // Swipe left (dx < 0) -> next, swipe right -> prev
-          const dir = dx < 0 ? 1 : -1;
-          changeCard(dir, 'h', true);
-        }
+        // Swipe up -> next (reels), swipe down -> prev
+        changeCard(dy < 0 ? 1 : -1, true);
       });
 
-      // ── Hover pause ───────────────────────────────────────────
-      albumStage.addEventListener('mouseenter', () => {
-        clearAutoPlay();
-      });
-      albumStage.addEventListener('mouseleave', () => {
-        if (!isAnimating) startAutoPlay();
-      });
+      // Pause auto-scroll on hover
+      stage.addEventListener('mouseenter', clearAutoPlay);
+      stage.addEventListener('mouseleave', () => { if (!isAnimating) startAutoPlay(); });
 
-      // ── Keyboard ──────────────────────────────────────────────
+      // Keyboard: up/down only
       window.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-          e.preventDefault();
-          changeCard(1, e.key === 'ArrowDown' ? 'v' : 'h', true);
-        }
-        if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-          e.preventDefault();
-          changeCard(-1, e.key === 'ArrowUp' ? 'v' : 'h', true);
-        }
+        if (e.key === 'ArrowDown') { e.preventDefault(); changeCard(1, true); }
+        if (e.key === 'ArrowUp')   { e.preventDefault(); changeCard(-1, true); }
       });
 
-      // ── Init ──────────────────────────────────────────────────
+      // Init
       renderCard(currentIndex);
       startAutoPlay();
     })();
