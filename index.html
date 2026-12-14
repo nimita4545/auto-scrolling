@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Flower Album · Auto-Scrolling 15 Photos</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: radial-gradient(circle at 50% 35%, #1f301f, #091109);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+      padding: 1.5rem;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* 3D Perspective Stage */
+    .album-stage {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+      height: 500px;
+      perspective: 1600px;
+      perspective-origin: 50% 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* SINGLE 3D CARD – STRAIGHT FRONT */
+    .card-3d {
+      position: relative;
+      width: 330px;
+      height: 430px;
+      transform-style: preserve-3d;
+      transform: rotateY(0deg) rotateX(0deg) translateZ(0);
+      transition: transform 0.55s cubic-bezier(0.23, 1, 0.32, 1),
+                  opacity 0.4s ease;
+      will-change: transform, opacity;
+    }
+
+    /* Flip-out states when pressing < or > */
+    .card-3d.flip-out-right {
+      transform: rotateY(-95deg) translateZ(-60px);
+      opacity: 0;
+    }
+
+    .card-3d.flip-out-left {
+      transform: rotateY(95deg) translateZ(-60px);
+      opacity: 0;
+    }
+
+    /* Card face with 3D thickness / depth */
+    .card-face {
+      width: 100%;
+      height: 100%;
+      background: #fef9e7;
+      border-radius: 26px;
+      box-shadow:
+        0 28px 45px -12px rgba(0, 0, 0, 0.85),
+        0 0 0 2px rgba(255, 240, 200, 0.65),
+        inset 0 2px 12px rgba(255, 255, 255, 0.85);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.5rem;
+      position: relative;
+      overflow: hidden;
+      backface-visibility: hidden;
+    }
+
+    .card-face::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 30% 20%, rgba(255, 245, 200, 0.5), transparent 70%);
+      border-radius: 26px;
+      pointer-events: none;
+    }
+
+    /* 3D Floor Shadow */
+    .card-3d::after {
+      content: "";
+      position: absolute;
+      bottom: -26px;
+      left: 12%;
+      width: 76%;
+      height: 28px;
+      background: rgba(0, 0, 0, 0.6);
+      filter: blur(20px);
+      border-radius: 50%;
+      transform: translateZ(-30px) rotateX(90deg) translateY(36px);
+      opacity: 0.6;
+      pointer-events: none;
+    }
+
+    /* Flower Icon (3D lifted) */
+    .flower-icon {
+      font-size: 8rem;
+      line-height: 1;
+      transform: translateZ(45px);
+      filter: drop-shadow(0 14px 16px rgba(0, 0, 0, 0.28));
+      transition: transform 0.35s ease;
+      margin-bottom: 0.8rem;
+      text-shadow: 0 6px 18px rgba(0,0,0,0.15);
+    }
+
+    .card-3d:hover .flower-icon {
+      transform: translateZ(60px) scale(1.04);
+    }
+
+    /* Flower Name */
+    .flower-name {
+      font-size: 2.1rem;
+      font-weight: 700;
+      color: #2d3e2d;
+      text-align: center;
+      transform: translateZ(28px);
+      text-shadow: 0 2px 8px rgba(255, 255, 200, 0.95);
+      letter-spacing: 0.5px;
+    }
+
+    /* Subtitle */
+    .flower-sub {
+      font-size: 0.95rem;
+      color: #5a6e5a;
+      font-style: italic;
+      margin-top: 12px;
+      border-top: 1px solid rgba(100, 120, 90, 0.35);
+      padding-top: 10px;
+      width: 78%;
+      text-align: center;
+      transform: translateZ(18px);
+    }
+
+    /* ── Left & Right < > Arrow Buttons ── */
+    .nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%) translateZ(30px);
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(220, 200, 140, 0.55);
+      background: rgba(46, 63, 46, 0.92);
+      color: #f3e9ce;
+      font-size: 1.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 22px -6px rgba(0, 0, 0, 0.75),
+                  inset 0 1px 4px rgba(255, 255, 220, 0.35);
+      transition: transform 0.22s ease, background 0.22s ease, opacity 0.25s ease;
+      z-index: 30;
+      line-height: 1;
+    }
+
+    .nav-btn:hover {
+      background: #3f543f;
+      transform: translateY(-50%) translateZ(45px) scale(1.08);
+    }
+
+    .nav-btn:active {
+      transform: translateY(-50%) scale(0.94);
+    }
+
+    .nav-btn.prev {
+      left: -20px;
+    }
+
+    .nav-btn.next {
+      right: -20px;
+    }
+
+    /* Hidden state for prev on 1st image / next on last */
+    .nav-btn.hidden-btn {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-50%) scale(0.6);
+    }
+
+    /* Bottom indicator + Auto progress bar */
+    .bottom-bar {
+      margin-top: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      color: #dacba4;
+      font-size: 1rem;
+      letter-spacing: 2px;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 0.6rem 1.6rem;
+      border-radius: 40px;
+      border: 1px solid rgba(200, 180, 120, 0.3);
+      backdrop-filter: blur(4px);
+    }
+
+    /* Auto-scroll progress bar */
+    .progress-track {
+      width: 140px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(to right, #a58e5e, #e2ca94);
+      border-radius: 10px;
+    }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      .album-stage {
+        height: 400px;
+        max-width: 360px;
+      }
+      .card-3d {
+        width: 240px;
+        height: 330px;
+      }
+      .flower-icon { font-size: 5.5rem; }
+      .flower-name { font-size: 1.5rem; }
+      .flower-sub  { font-size: 0.8rem; }
+      .nav-btn {
+        width: 46px;
+        height: 46px;
+        font-size: 1.5rem;
+      }
+      .nav-btn.prev { left: -10px; }
+      .nav-btn.next { right: -10px; }
+    }
+
+    @media (max-width: 400px) {
+      .card-3d {
+        width: 210px;
+        height: 290px;
+      }
+      .flower-icon { font-size: 4.5rem; }
+      .flower-name { font-size: 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="album-stage">
+    <!-- Left Arrow < (hidden on 1st image) -->
+    <button class="nav-btn prev" id="prevBtn" aria-label="Previous flower">‹</button>
+
+    <!-- Single Straight 3D Card -->
+    <div class="card-3d" id="card3d">
+      <div class="card-face">
+        <div class="flower-icon" id="flowerIcon">🌻</div>
+        <div class="flower-name" id="flowerName">Sunflower</div>
+        <div class="flower-sub" id="flowerSub">Helianthus annuus</div>
+      </div>
+    </div>
+
+    <!-- Right Arrow > -->
+    <button class="nav-btn next" id="nextBtn" aria-label="Next flower">›</button>
+  </div>
+
+  <div class="bottom-bar" id="bottomIndicator">
+    <span id="bottomText">1 / 15</span>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const flowers = [
+        { icon: "🌻", name: "Sunflower",      sub: "Helianthus annuus"      },
+        { icon: "🌹", name: "Rose",           sub: "Rosa rubiginosa"        },
+        { icon: "🌷", name: "Tulip",          sub: "Tulipa gesneriana"      },
+        { icon: "🌸", name: "Cherry Blossom", sub: "Prunus serrulata"       },
+        { icon: "🌺", name: "Hibiscus",       sub: "Hibiscus rosa-sinensis" },
+        { icon: "🌼", name: "Daisy",          sub: "Bellis perennis"        },
+        { icon: "🪷", name: "Lotus",          sub: "Nelumbo nucifera"       },
+        { icon: "🌵", name: "Cactus Flower",  sub: "Cactaceae"              },
+        { icon: "🌿", name: "Lavender",       sub: "Lavandula angustifolia" },
+        { icon: "🌾", name: "Wheat",          sub: "Triticum aestivum"      },
+        { icon: "🪻", name: "Hyacinth",       sub: "Hyacinthus orientalis"  },
+        { icon: "🌱", name: "Sprout",         sub: "Plantula viridis"       },
+        { icon: "💐", name: "Bouquet",        sub: "Compositio floralis"    },
+        { icon: "🌳", name: "Blossom Tree",   sub: "Prunus arbor"           },
+        { icon: "🍀", name: "Clover",         sub: "Trifolium repens"       }
+      ];
+
+      const TOTAL = flowers.length;
+      let currentIndex = 0;
+      let isAnimating = false;
+
+      // Auto-scroll settings
+      const AUTO_INTERVAL = 3500; // 3.5 seconds per card
+      let autoTimer = null;
+      let progressInterval = null;
+      let elapsed = 0;
+
+      const card3d       = document.getElementById('card3d');
+      const flowerIcon   = document.getElementById('flowerIcon');
+      const flowerName   = document.getElementById('flowerName');
+      const flowerSub    = document.getElementById('flowerSub');
+      const bottomText   = document.getElementById('bottomText');
+      const prevBtn      = document.getElementById('prevBtn');
+      const nextBtn      = document.getElementById('nextBtn');
+      const progressFill = document.getElementById('progressFill');
+
+      function renderCard(idx) {
+        const data = flowers[idx];
+        flowerIcon.textContent = data.icon;
+        flowerName.textContent = data.name;
+        flowerSub.textContent  = data.sub;
+        bottomText.textContent = `${idx + 1} / ${TOTAL}`;
+
+        // Hide prev arrow on 1st image, next arrow on last image
+        prevBtn.classList.toggle('hidden-btn', idx === 0);
+        nextBtn.classList.toggle('hidden-btn', idx === TOTAL - 1);
+      }
+
+      function resetProgress() {
+        elapsed = 0;
+        progressFill.style.transition = 'none';
+        progressFill.style.width = '0%';
+        // Force reflow
+        void progressFill.offsetWidth;
+        progressFill.style.transition = `width ${AUTO_INTERVAL}ms linear`;
+        progressFill.style.width = '100%';
+      }
+
+      function clearAutoPlay() {
+        if (autoTimer) {
+          clearTimeout(autoTimer);
+          autoTimer = null;
+        }
+        progressFill.style.transition = 'none';
+        progressFill.style.width = '0%';
+      }
+
+      function startAutoPlay() {
+        clearAutoPlay();
+        // If we're at the last image, loop back to start after a moment
+        if (currentIndex === TOTAL - 1) {
+          // Restart from 1st card smoothly
+          autoTimer = setTimeout(() => {
+            changeCard(1, true);
+            startAutoPlay();
+          }, AUTO_INTERVAL);
+          resetProgress();
+          return;
+        }
+
+        resetProgress();
+        autoTimer = setTimeout(() => {
+          changeCard(1);
+          startAutoPlay();
+        }, AUTO_INTERVAL);
+      }
+
+      function changeCard(step, isAutoLoop = false) {
+        if (isAnimating) return;
+
+        // Normal manual guard (auto-loop bypasses to wrap from 15 -> 1)
+        if (!isAutoLoop) {
+          if (step < 0 && currentIndex === 0) return;
+          if (step > 0 && currentIndex === TOTAL - 1) return;
+        }
+
+        isAnimating = true;
+        clearAutoPlay();
+
+        // Clear any pending auto timers
+        if (autoTimer) {
+          clearTimeout(autoTimer);
+          autoTimer = null;
+        }
+
+        const outClass = step > 0 ? 'flip-out-right' : 'flip-out-left';
+        card3d.classList.add(outClass);
+
+        setTimeout(() => {
+          currentIndex = (currentIndex + step + TOTAL) % TOTAL;
+          renderCard(currentIndex);
+
+          card3d.classList.remove(outClass);
+          const inStartClass = step > 0 ? 'flip-out-left' : 'flip-out-right';
+          card3d.classList.add(inStartClass);
+
+          void card3d.offsetWidth;
+
+          requestAnimationFrame(() => {
+            card3d.classList.remove(inStartClass);
+
+            setTimeout(() => {
+              isAnimating = false;
+              // Resume auto-scroll after manual interaction
+              startAutoPlay();
+            }, 560);
+          });
+        }, 260);
+      }
+
+      // Manual controls
+      nextBtn.addEventListener('click', () => changeCard(1));
+      prevBtn.addEventListener('click', () => changeCard(-1));
+
+      // Pause auto-scroll on hover, resume on leave
+      const stage = document.querySelector('.album-stage');
+      stage.addEventListener('mouseenter', () => {
+        clearAutoPlay();
+      });
+      stage.addEventListener('mouseleave', () => {
+        if (!isAnimating) startAutoPlay();
+      });
+
+      // Keyboard support
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') { e.preventDefault(); changeCard(1); }
+        if (e.key === 'ArrowLeft')  { e.preventDefault(); changeCard(-1); }
+      });
+
+      // Initial render & start auto-scroll
+      renderCard(currentIndex);
+      startAutoPlay();
+    })();
+  </script>
+</body>
+</html>
